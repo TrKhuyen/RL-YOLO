@@ -1,0 +1,29 @@
+# Chú thích hình cho trang "Kết quả thực nghiệm".
+# Hình hiển thị theo thứ tự tên file. Thêm hình: chép file PNG/JPG/SVG vào thư mục này
+# rồi thêm một mục dưới đây (không có mục thì lấy tên file làm tiêu đề).
+# Hình tạm lấy từ docs/report_final/assets/hybrid_training_curves_20261113/.
+
+01_hpo_search.svg:
+  title: "KB3 · Điểm của từng lần thử TPE"
+  text: "Mỗi điểm là một lần train đầy đủ với một cặp lr0 / weight decay. Trial 0 dùng cấu hình của S0 nhưng train lại nên đạt 36,07 (S0 gốc 37,82); trial 2 cao nhất và được chọn."
+02_hpo_all_trials.svg:
+  title: "KB3 · Đường train của các trial"
+  text: "mAP, train loss và val loss theo epoch của từng trial, mỗi trial train độc lập."
+03_hpo_focus_trial.svg:
+  title: "KB3 · Trial 2 (được chọn)"
+  text: "Loss thành phần, chỉ số và learning rate thực tế của trial 2; epoch được chọn là 139."
+04_kb2_training_losses.svg:
+  title: "KB2 · Loss khi fine-tune DPO"
+  text: "Loss gốc của YOLO, loss DPO và tổng loss trong quá trình DPO bắt đầu từ model TPE trial 2."
+05_kb2_validation_map.svg:
+  title: "KB2 · mAP50–95 validation theo số bước"
+  text: "Checkpoint được chọn ở bước 500 với mAP 38,71%."
+06_kb2_operating_metrics.svg:
+  title: "KB2 · Precision / Recall / F1 và TP / FP / FN"
+  text: "Tính tại ngưỡng tin cậy 0,25. DPO chủ yếu làm giảm hộp báo nhầm (FP)."
+07_kb2_diagnostics.svg:
+  title: "KB2 · Chẩn đoán quá trình train"
+  text: "Learning rate, gradient, độ chênh giữa hộp nên giữ và hộp nên bỏ, điểm phân lớp tiền cảnh / nền."
+08_hybrid_two_stage_overview.svg:
+  title: "Tổng quan hai giai đoạn: TPE → DPO"
+  text: "Hai panel riêng: KB3 dùng thước đo của Ultralytics, KB2 dùng thước đo chung của đề tài; không ghép hai đường để tính mức tăng."
