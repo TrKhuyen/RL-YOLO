@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" data-radius="soft" data-buttons="solid">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#161c1a" />
+    <title>RL-YOLO: nhận diện bệnh lá cây, 28 lớp, chạy trên CPU</title>
+    <meta name="description" content="Khoanh từng chiếc lá trong ảnh và gọi tên 28 loại lá khỏe, lá bệnh. Model YOLOv8n, đồ án tốt nghiệp." />
+    <meta property="og:title" content="RL-YOLO: nhận diện bệnh lá cây" />
+    <meta property="og:description" content="YOLOv8n Hybrid (TPE → DPO) nhận diện 28 lớp lá khỏe và lá bệnh, mAP50–95 38,71%." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/static/ui/hero.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Gán nền sáng / tối trước khi trang vẽ, để tải lại không bị chớp nền tối (theme.ts dùng cùng khóa).
+      try {
+        var m = localStorage.getItem('rlyolo-theme')
+        if (m !== 'dark' && m !== 'light') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = m
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
