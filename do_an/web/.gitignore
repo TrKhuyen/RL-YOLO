@@ -1,0 +1,8 @@
+.venv/
+data/*.db
+uploads/
+__pycache__/
+data/jwt.secret
+.pytest_cache/
+.env
+.env.*
