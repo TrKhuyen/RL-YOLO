@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-12",
+  "timezone": "Asia/Bangkok",
+  "status": "passed",
+  "execution": "Outside sandbox; sandbox does not expose CUDA devices",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram": "8 GB",
+    "compute_capability": [
+      8,
+      9
+    ],
+    "driver": "620.85.02",
+    "torch": "2.5.1+cu121",
+    "torch_cuda": "12.1",
+    "cuda_available": true
+  },
+  "tests": {
+    "passed": 60,
+    "skipped": 0,
+    "subtests_passed": 12,
+    "seconds": 19.73,
+    "flags": {
+      "KB2_RUN_GPU_TESTS": "1",
+      "KB3_TEST_PRETRAINED": "1",
+      "KB3_TEST_DEVICE": "0"
+    }
+  },
+  "tpe_smoke": {
+    "passed": true,
+    "device": "GPU 0",
+    "trials": 4,
+    "total_epochs": 12,
+    "dataset": "tiny synthetic",
+    "checks": [
+      "pretrained transfer",
+      "identical initial weights",
+      "resume 2 -> 4",
+      "evaluate without retraining",
+      "tampered snapshot rejected"
+    ]
+  },
+  "dpo_smokes": {
+    "dpo_fresh": {
+      "steps": 2,
+      "device": "cuda:0",
+      "saved_learning_rates": [
+        1e-06
+      ],
+      "reference_unchanged": true,
+      "frozen_state_unchanged": true,
+      "partial_validation_images": 2,
+      "output": "/tmp/rl-yolo-gpu-20261212-i3mx1_yx/dpo_fresh"
+    },
+    "dpo_scheduled": {
+      "steps": 2,
+      "device": "cuda:0",
+      "saved_learning_rates": [
+        1e-07
+      ],
+      "reference_unchanged": true,
+      "frozen_state_unchanged": true,
+      "partial_validation_images": 2,
+      "output": "/tmp/rl-yolo-gpu-20261212-i3mx1_yx/dpo_scheduled"
+    }
+  },
+  "checkpoint_reload": {
+    "passed": true,
+    "device": "cuda:0",
+    "split": "valid",
+    "images": 2
+  },
+  "protected_existing_checkpoints_unchanged": 95,
+  "source_code_changes": false,
+  "logs": "artifacts/verification/gpu_20261212",
+  "temporary_outputs": "/tmp/rl-yolo-gpu-20261212-i3mx1_yx",
+  "scope": "Technical GPU tests and short training smoke runs; no long research training"
+}

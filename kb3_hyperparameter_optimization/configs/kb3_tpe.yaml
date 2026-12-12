@@ -16,7 +16,7 @@ local_factors:
   lr0: [0.5, 1.5]
   weight_decay: [0.5, 2.0]
 # Momentum and augmentation stay at the KB1 starting values.
-# These must inherit the actual selected model's supervised KB1 args.yaml.
+# These inherit configs/train_yolov8n.yaml, migrated from the original args.yaml.
 # yolov8n currently resolves to epochs=200, patience=30, seed=0, batch=16.
 epochs: null
 patience: null

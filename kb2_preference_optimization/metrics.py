@@ -4,7 +4,7 @@ import time
 
 import torch
 from torchmetrics.detection import MeanAveragePrecision
-from kb1_reward_guided_training.canonical_eval import _operating_point_counts, _summarize_counts
+from common.canonical_eval import _operating_point_counts, _summarize_counts
 from .quality import match_boxes
 
 EVALUATION_PROTOCOL = {

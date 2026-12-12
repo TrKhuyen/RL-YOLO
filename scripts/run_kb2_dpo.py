@@ -1,7 +1,4 @@
-"""Current KB2 entrypoint: the complete DPO pipeline, without control arms.
-
-Historical engines stay byte-identical so saved banks/checkpoints remain replayable.
-"""
+"""Run the TPE-initialized native-detection plus DPO pipeline."""
 import argparse
 from contextlib import redirect_stdout, redirect_stderr
 from datetime import datetime, timezone
@@ -13,7 +10,8 @@ import sys
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--initialization', choices=['tpe', 's0'], default='tpe')
+    parser.add_argument('--initialization', choices=['tpe'], default='tpe')
+    parser.add_argument('--tpe-root', type=Path, help='Completed TPE search directory containing evaluation.json')
     parser.add_argument('--model', choices=['yolov8n'], default='yolov8n')
     parser.add_argument('--device', default='cuda')
     parser.add_argument('--steps', type=int)
@@ -37,20 +35,10 @@ def parse_args(argv=None):
     parser.add_argument('--limit-images', type=int, default=0)
     parser.add_argument('--eval-limit', type=int, default=0)
     parser.add_argument('--audit-pairs', type=int, default=32)
-    parser.add_argument('--fp-tolerance', type=float)
-    parser.add_argument('--ap-tolerance', type=float)
     args = parser.parse_args(argv)
-    args.steps = args.steps if args.steps is not None else (15000 if args.initialization == 'tpe' else 2000)
-    args.dpo_weight = args.dpo_weight if args.dpo_weight is not None else (.1 if args.initialization == 'tpe' else .01)
-    if args.initialization == 's0' and (args.lr_drop_step or args.early_eval_interval):
-        parser.error('Scheduled updates currently support TPE initialization only')
-    if args.initialization == 's0' and args.background_weight is not None:
-        parser.error('The historical S0 recipe does not accept --background-weight')
-    if args.initialization == 'tpe' and (args.fp_tolerance is not None or args.ap_tolerance is not None):
-        parser.error('TPE continuation selects by mAP50-95; recall gate options apply only to the historical S0 recipe')
+    args.steps = args.steps if args.steps is not None else 15000
+    args.dpo_weight = args.dpo_weight if args.dpo_weight is not None else .1
     args.background_weight = .5 if args.background_weight is None else args.background_weight
-    args.fp_tolerance = .05 if args.fp_tolerance is None else args.fp_tolerance
-    args.ap_tolerance = .001 if args.ap_tolerance is None else args.ap_tolerance
     if (args.arms != ['dpo'] or min(args.steps, args.eval_interval, args.audit_pairs) < 1
             or min(args.seed, args.limit_images, args.eval_limit) < 0
             or not all(math.isfinite(v) and v > 0 for v in (args.beta, args.dpo_weight, args.lr))
@@ -58,7 +46,6 @@ def parse_args(argv=None):
             or not math.isfinite(args.lr_drop_factor) or not 0 < args.lr_drop_factor <= 1
             or (args.early_eval_interval > 0 and args.early_eval_until < 1)
             or not math.isfinite(args.background_weight) or not 0 <= args.background_weight <= 1
-            or not all(math.isfinite(v) and v >= 0 for v in (args.fp_tolerance, args.ap_tolerance))
             or (args.preferences and args.limit_images)):
         parser.error('Invalid DPO budget/weights; exactly one DPO pipeline is required')
     return args
@@ -70,6 +57,10 @@ def run_hybrid(args):
     from kb2_preference_optimization.hybrid.run import execute, Tee
     from kb2_preference_optimization.hybrid.source import source_provenance
     from kb2_preference_optimization.hybrid import EXPERIMENT_VERSION
+    from kb2_preference_optimization.hybrid import source as source_module
+
+    if args.tpe_root is not None:
+        source_module.TPE_ROOT = args.tpe_root.resolve()
 
     scheduled = bool(args.lr_drop_step or args.early_eval_interval)
     if scheduled:
@@ -111,31 +102,9 @@ def run_hybrid(args):
                 atomic_json(output/'completed.json', comparison)
 
 
-def run_s0(args):
-    from kb2_preference_optimization.conditional.run import main as historical_main
-    forwarded = ['--model', args.model, '--device', args.device, '--arms', 'dpo']
-    for name in ('steps', 'seed', 'eval_interval', 'eval_limit', 'limit_images', 'audit_pairs',
-                 'beta', 'dpo_weight', 'lr', 'fp_tolerance', 'ap_tolerance', 'output_root', 'preferences'):
-        value = getattr(args, name)
-        if value is not None:
-            forwarded.extend(['--'+name.replace('_', '-'), str(value)])
-    for name in ('check_only', 'audit_only'):
-        if getattr(args, name):
-            forwarded.append('--'+name.replace('_', '-'))
-    original = sys.argv
-    try:
-        sys.argv = [original[0], *forwarded]
-        historical_main()
-    finally:
-        sys.argv = original
-
-
 def main(argv=None):
     args = parse_args(argv)
-    if args.initialization == 'tpe':
-        run_hybrid(args)
-    else:
-        run_s0(args)
+    run_hybrid(args)
 
 
 if __name__ == '__main__':

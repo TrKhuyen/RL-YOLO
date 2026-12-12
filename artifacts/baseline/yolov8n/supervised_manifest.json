@@ -1,0 +1,35 @@
+{
+  "model": "yolov8n",
+  "checkpoint": "D:\\graduate\\RL-YOLO\\kb1_reward_guided_training\\checkpoint_based\\yolov8n\\weights\\best.pt",
+  "checkpoint_sha256": "9a7ce8d2710b94453da2add079d3b3635fb2a9f9ae1078fbe260428a67c969f9",
+  "dataset": {
+    "root": "D:\\graduate\\RL-YOLO\\pre-data\\data\\v2i_cleanned",
+    "config": "D:\\graduate\\RL-YOLO\\kb1_reward_guided_training\\configs\\pest.yaml",
+    "sha256": "cbd68ffc1da935ac300fba953ea5f9c97c831f53887e1b9391d500f9e40c0c95",
+    "counts": {
+      "train": {
+        "images": 2411,
+        "labels": 2411,
+        "known_augmented_images": 667
+      },
+      "valid": {
+        "images": 479,
+        "labels": 479,
+        "known_augmented_images": 0
+      },
+      "test": {
+        "images": 239,
+        "labels": 239,
+        "known_augmented_images": 0
+      }
+    },
+    "source_id_policy": "known flip/rotation suffix removed; identical full Roboflow IDs rejected"
+  },
+  "pretrained_name": "yolov8n.pt",
+  "pretrained_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "data_config_sha256": "cbc7c93bee7848ea6bf4f0f6b52e444ba78aee8a203987578f7addfdeadae308",
+  "dp_flags": {
+    "w3f": false,
+    "psa": false
+  }
+}

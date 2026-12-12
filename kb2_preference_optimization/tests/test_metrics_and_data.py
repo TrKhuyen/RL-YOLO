@@ -7,10 +7,14 @@ import cv2
 import numpy as np
 import torch
 
-from kb1_reward_guided_training.canonical_eval import evaluate_adapter as kb1_evaluate
+from common.canonical_eval import evaluate_adapter as kb1_evaluate
 from kb2_preference_optimization.data import DetectionDataset
 from kb2_preference_optimization.metrics import evaluate_adapter
-from kb2_preference_optimization.tests.test_structured_dpo import prediction
+def prediction(boxes, labels=None, scores=None):
+    return {'boxes': torch.tensor(boxes, dtype=torch.float32).reshape(-1, 4),
+            'labels': torch.tensor(labels if labels is not None else [0]*len(boxes), dtype=torch.long),
+            'scores': torch.tensor(scores if scores is not None else [.9]*len(boxes))}
+
 
 
 class FakeAdapter:

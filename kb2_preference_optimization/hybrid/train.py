@@ -20,7 +20,7 @@ from ..artifacts import (append_jsonl, atomic_checkpoint, atomic_json,
                          seed_everything, sha256, tensor_digest)
 from .source import source_checkpoint, source_provenance, assert_provenance
 from ..data import collate, detection_loader
-from ..train_dpo import gradient_diagnostics
+from ..diagnostics import gradient_diagnostics
 from ..conditional import VERSION, code_fingerprints as conditional_fingerprints
 from ..conditional_bg import LOSS_VERSION, code_fingerprints as background_fingerprints
 from . import EXPERIMENT_VERSION, code_fingerprints
@@ -35,6 +35,8 @@ from ..conditional_bg.loss import BackgroundAdapter
 def train(bank_path, output, arm='dpo', device='cuda', steps=2000, seed=42,
           eval_interval=1000, eval_limit=0, beta=.1, dpo_weight=.01, lr=1e-6,
           fp_tolerance=.05, ap_tolerance=.001, audit_pairs=32, background_weight=.5):
+    if arm != 'dpo':
+        raise ValueError('Only the TPE-initialized DPO pipeline is supported')
     if (arm not in ('native', 'dpo', 'bce') or min(steps, eval_interval, audit_pairs) < 1
             or eval_limit < 0 or not all(math.isfinite(v) for v in
                 (beta, dpo_weight, lr, fp_tolerance, ap_tolerance, background_weight))

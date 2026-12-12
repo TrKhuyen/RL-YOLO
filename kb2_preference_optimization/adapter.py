@@ -3,10 +3,8 @@ import torch
 from torch import nn
 from ultralytics import YOLO
 from ultralytics.cfg import DEFAULT_CFG_DICT, get_cfg
-from ultralytics.utils.tal import make_anchors
 from torchvision.ops import batched_nms
 
-from .policy import DetectionDistribution, PolicyConfig
 
 SUPPORTED_MODELS = ('yolov8n', 'yolov8s', 'yolov11n', 'yolov11s')
 
@@ -27,18 +25,6 @@ class DFLAdapter:
             self.head.requires_grad_(True)
         self.head.dfl.requires_grad_(False)
         self.model.criterion = None
-
-    def distributions(self, images, config=PolicyConfig()):
-        self.model.eval()  # BN buffers remain immutable; autograd stays enabled.
-        output = self.model(images.to(self.device))
-        if not isinstance(output, tuple) or not isinstance(output[1], dict):
-            raise RuntimeError('Unsupported Ultralytics raw-output API; expected 8.4.163 boxes/scores/feats')
-        raw = output[1]
-        anchors, strides = make_anchors(raw['feats'], self.head.stride, 0.5)
-        classes = raw['scores'].permute(0, 2, 1)
-        boxes = raw['boxes'].reshape(len(images), 4, self.head.reg_max, -1).permute(0, 3, 1, 2)
-        return ([DetectionDistribution(c, b, config) for c, b in zip(classes, boxes)],
-                anchors, strides, classes.sigmoid())
 
     def native_loss(self, images, targets):
         images = images.to(self.device)

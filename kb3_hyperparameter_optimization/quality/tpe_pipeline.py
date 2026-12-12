@@ -17,7 +17,7 @@ from types import SimpleNamespace
 import optuna
 import yaml
 
-from ..run_all import MODELS, ROOT, _preflight
+from ..preflight import MODELS, ROOT, _preflight
 from ..search_space import DiscreteSearchSpace
 from .detector import atomic_json, file_hash
 from .pretrained_detector import train_detector, training_overrides, SELECTION
@@ -34,10 +34,11 @@ def parse_args(argv=None):
     parser.add_argument('--config', default='kb3_hyperparameter_optimization/configs/kb3_tpe.yaml')
     parser.add_argument('--space-config', default='kb3_hyperparameter_optimization/configs/kb3_default.yaml')
     parser.add_argument('--model', choices=('all', *MODELS), default='yolov8n')
+    parser.add_argument('--device', help='Override execution device only: cpu or a GPU index')
     parser.add_argument('--stage', choices=('baseline', 'search', 'evaluate', 'all'), default='all')
     parser.add_argument('--trials', type=int, help='Cumulative detector trials; default four, not four extra on resume')
     parser.add_argument('--data-root', default='pre-data/data/v2i_cleanned')
-    parser.add_argument('--data-config', default='kb1_reward_guided_training/configs/pest.yaml')
+    parser.add_argument('--data-config', default='kb3_hyperparameter_optimization/configs/pest.yaml')
     parser.add_argument('--output-dir')
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--check-only', action='store_true')
@@ -78,6 +79,8 @@ def settings_from(args):
     if settings['workers'] != 0 or not 0 < settings['lrf'] <= 1:
         raise ValueError('Use workers=0 and lrf in (0,1]')
     settings['device'] = str(settings['device'])
+    if args.device is not None:
+        settings['device'] = str(args.device)
     if settings['device'] != 'cpu' and not settings['device'].isdigit():
         raise ValueError('device must be cpu or one GPU index')
     if set(settings.get('local_factors', {})) != {'lr0', 'weight_decay'}:
@@ -102,7 +105,7 @@ def local_distributions(settings, space):
 
 def fingerprint(args, settings, space):
     sources = []
-    for package in ('kb3_hyperparameter_optimization', 'kb1_reward_guided_training'):
+    for package in ('kb3_hyperparameter_optimization', 'common'):
         for path in sorted((ROOT / package).rglob('*.py')):
             if 'tests' not in path.parts and 'yolov5' not in path.parts:
                 sources.append((str(path.relative_to(ROOT)), file_hash(path)))
@@ -114,7 +117,11 @@ def fingerprint(args, settings, space):
                 dataset.append((str(path.relative_to(root)), file_hash(path)))
     dependencies = {name: version(name) for name in ('optuna', 'torch', 'torchvision', 'ultralytics',
                     'torchmetrics', 'faster-coco-eval', 'pycocotools', 'numpy', 'albumentations')}
-    identity = dict(protocol=PROTOCOL, settings=settings, space=asdict(space), model=args.model,
+    from common.provenance import DATA_ROOT, dataset_manifest
+    dataset_identity = (dataset_manifest() if root == DATA_ROOT.resolve() else
+                        {'root': str(root), 'sha256': hashlib.sha256(
+                            json.dumps(dataset).encode() + Path(args.data_config).read_bytes()).hexdigest()})
+    identity = dict(dataset_identity=dataset_identity, protocol=PROTOCOL, settings=settings, space=asdict(space), model=args.model,
                     architecture=MODELS[args.model], sources=sources, dataset=dataset, dependencies=dependencies,
                     data_config_sha256=file_hash(args.data_config),
                     objective='canonical_validation_mAP50_95_of_kb1_native_best_checkpoint',
@@ -273,6 +280,8 @@ def run_models(args):
                    '--data-root', args.data_root, '--data-config', args.data_config, '--output-dir', str(root / model)]
         if args.trials is not None:
             command += ['--trials', str(args.trials)]
+        if args.device is not None:
+            command += ['--device', args.device]
         for name in ('resume', 'smoke'):
             if getattr(args, name):
                 command.append('--' + name)
@@ -320,7 +329,7 @@ def main(argv=None):
                   'checkpoint_hyperparameter_optimization' / 'quality' / f'tpe_pretrained_{stamp}' / args.model).resolve()
     start = dict(model=settings['pretrained_source']['checkpoint'], data=str(output / 'dataset.yaml'),
                  **training_overrides(settings, DiscreteSearchSpace(space).initial_values()))
-    snapshots = {'dataset.yaml': data, 'kb1_recipe.yaml': yaml.safe_load(Path(settings['pretrained_source']['recipe_path']).read_text(encoding='utf-8')),
+    snapshots = {'dataset.yaml': data, 'training_recipe.yaml': yaml.safe_load(Path(settings['pretrained_source']['recipe_path']).read_text(encoding='utf-8')),
                  'starting_train.yaml': start}
     if args.resume:
         old = json.loads((output / 'manifest.json').read_text(encoding='utf-8'))

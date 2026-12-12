@@ -18,8 +18,8 @@ TPE_ROOT = (REPO / 'kb3_hyperparameter_optimization' /
             'checkpoint_hyperparameter_optimization/quality/tpe_kb1_pretrained_v2/yolov8n')
 
 
-def resolve_tpe(root=TPE_ROOT):
-    root = Path(root).resolve()
+def resolve_tpe(root=None):
+    root = Path(TPE_ROOT if root is None else root).resolve()
     evaluation = json.loads((root / 'evaluation.json').read_text())
     manifest = json.loads((root / 'manifest.json').read_text())
     rows = evaluation['trials']
@@ -58,7 +58,8 @@ def resolve_tpe(root=TPE_ROOT):
             'trial': winner, 'historical_validation': row['scores'],
             'hyperparameters': result['hyperparameters'], 'seed': result['seed'],
             'selection': result['checkpoint_selection'],
-            'dataset_sha256': manifest['settings']['kb1_reference']['dataset_sha256'],
+            'dataset_sha256': (manifest['dataset_identity']['sha256'] if 'dataset_identity' in manifest
+                               else manifest['settings']['kb1_reference']['dataset_sha256']),
             'evaluation_sha256': sha256(root / 'evaluation.json'),
             'manifest_sha256': sha256(root / 'manifest.json'),
             'result_sha256': sha256(trial / 'result.json'),
@@ -81,8 +82,8 @@ def source_provenance(model):
     return {**baseline, 'source_checkpoint': source['checkpoint'],
             'source_sha256': source['checkpoint_sha256'], 'source_kind': 'kb3_tpe_winner',
             'source_tpe': source, 'hybrid_version': EXPERIMENT_VERSION,
-            'shared_S0': {'checkpoint': baseline['source_checkpoint'],
-                          'sha256': baseline['source_sha256']},
+            'shared_S0': ({'checkpoint': baseline['source_checkpoint'],
+                           'sha256': baseline['source_sha256']} if baseline['source_checkpoint'] else None),
             'hybrid_code_sha256': code_fingerprints(),
             'conditional_code_sha256': conditional_fingerprints(),
             'background_code_sha256': background_fingerprints(),

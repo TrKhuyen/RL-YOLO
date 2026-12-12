@@ -7,7 +7,7 @@ import unittest
 import torch
 from torch.nn import functional as F
 
-from kb1_reward_guided_training.canonical_eval import _operating_point_counts
+from common.canonical_eval import _operating_point_counts
 from kb2_preference_optimization.conditional.bank import sampling_probabilities
 from kb2_preference_optimization.conditional.evaluation import choose_probes, eligible, evaluate
 from kb2_preference_optimization.conditional.pairs import PairConfig, build_pairs, judge, matches, render

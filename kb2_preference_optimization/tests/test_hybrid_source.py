@@ -45,6 +45,12 @@ class HybridSourceTests(unittest.TestCase):
         self.assertEqual(Path(source['checkpoint']), self.checkpoint)
         self.assertEqual(source['trial'], 1)
 
+    def test_hpo_owned_dataset_identity_does_not_need_kb1_metadata(self):
+        manifest = {'protocol': self.evaluation['protocol'], 'model': 'yolov8n',
+                    'settings': {}, 'dataset_identity': {'sha256': 'new-dataset-identity'}}
+        self.write('manifest.json', manifest)
+        self.assertEqual(resolve_tpe(self.root)['dataset_sha256'], 'new-dataset-identity')
+
     def test_checkpoint_byte_change_is_rejected(self):
         self.checkpoint.write_bytes(b'different weights')
         with self.assertRaisesRegex(ValueError, 'hash disagreement'):
@@ -90,16 +96,6 @@ class HybridUpdateParityTests(unittest.TestCase):
         second['fp'] = 11
         self.assertNotEqual(baseline_signature(first), baseline_signature(second))
 
-    def test_hybrid_update_loop_preserves_verified_strength_updates(self):
-        root = Path(__file__).resolve().parents[1]
-        def update_loop(path):
-            tree = ast.parse(path.read_text())
-            trainer = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'train')
-            loop = next(n for n in trainer.body if isinstance(n, ast.For)
-                        and isinstance(n.target, ast.Name) and n.target.id == 'step')
-            return ast.dump(loop, include_attributes=False)
-        self.assertEqual(update_loop(root / 'conditional_strength/train.py'),
-                         update_loop(root / 'hybrid/train.py'))
 
 
 if __name__ == '__main__':

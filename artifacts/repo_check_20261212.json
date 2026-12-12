@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-12",
+  "timezone": "Asia/Bangkok",
+  "overall": "CPU and GPU pipeline checks passed; four slide SVG resources still missing",
+  "tests": {
+    "command": "KB3_TEST_PRETRAINED=1 KB3_TEST_DEVICE=cpu python -m pytest -q",
+    "passed": 58,
+    "skipped_gpu": 2,
+    "subtests_passed": 12
+  },
+  "fixes": [
+    {
+      "file": "pyproject.toml",
+      "change": "Set pytest testpaths to the two maintained pipeline suites",
+      "reason": "Root pytest previously collected a retired evaluate_test.py script inside outputs/ and failed to import a deleted report module"
+    }
+  ],
+  "environment": {
+    "python": "3.10.20",
+    "torch": "2.5.1+cu121",
+    "cuda_available": false,
+    "nvidia_smi": "Could not communicate with NVIDIA driver",
+    "dependency_check": "88 installed packages compatible",
+    "uv_lock_check": "passed"
+  },
+  "checks": {
+    "python_syntax_files": 62,
+    "readme_bash_blocks": 11,
+    "shell_preflight": [
+      "TPE CPU passed",
+      "DPO CPU passed"
+    ],
+    "dataset": {
+      "train": {
+        "images": 2411,
+        "labels": 2411,
+        "known_augmented_images": 667,
+        "objects": 10333
+      },
+      "valid": {
+        "images": 479,
+        "labels": 479,
+        "known_augmented_images": 0,
+        "objects": 1887
+      },
+      "test": {
+        "images": 239,
+        "labels": 239,
+        "known_augmented_images": 0,
+        "objects": 1063
+      }
+    },
+    "dataset_sha256": "cbd68ffc1da935ac300fba953ea5f9c97c831f53887e1b9391d500f9e40c0c95",
+    "checkpoint_hashes_verified": 101,
+    "preference_bank_replay": {
+      "pairs": 773,
+      "max_logit_error": 1.8298625946044922e-05
+    },
+    "tpe_smoke": {
+      "passed": true,
+      "trials": 4,
+      "total_epochs": 12,
+      "resume": "2 -> 4"
+    },
+    "dpo_smokes": {
+      "dpo_fresh": {
+        "steps": 2,
+        "reference_unchanged": true,
+        "frozen_state_unchanged": true,
+        "best_step": 0
+      },
+      "dpo_scheduled": {
+        "steps": 2,
+        "reference_unchanged": true,
+        "frozen_state_unchanged": true,
+        "best_step": 0
+      }
+    },
+    "checkpoint_evaluation_60k": {
+      "passed": true,
+      "split": "valid",
+      "images": 4,
+      "purpose": "technical smoke only"
+    },
+    "notebook": {
+      "passed": true,
+      "code_cells": 13,
+      "figure_files": 24,
+      "csv_files": 5,
+      "original_unchanged": true,
+      "outputs": "artifacts/verification/recheck_20261212/notebook_outputs"
+    },
+    "packaging": {
+      "wheel_built": true,
+      "wheel_files": 74,
+      "imports_outside_checkout": "passed",
+      "retired_engines_or_weights_in_wheel": false
+    },
+    "protected_existing_files_stat_unchanged": 43838
+  },
+  "open_issues": [
+    {
+      "severity": "warning",
+      "area": "slides",
+      "details": "Four SVG appendix slides are missing; no source found in current checkout, Git path history or inspected model archives",
+      "missing": [
+        {
+          "document": "do_an/slides/BAO_CAO_CHI_SO_HYBRID.html",
+          "target": "docs/report_final/slides/hybrid_hpo_dpo_20261111/preview/slide_25.svg"
+        },
+        {
+          "document": "do_an/slides/BAO_CAO_CHI_SO_HYBRID.html",
+          "target": "docs/report_final/slides/hybrid_hpo_dpo_20261111/preview/slide_26.svg"
+        },
+        {
+          "document": "do_an/slides/BAO_CAO_CHI_SO_HYBRID.html",
+          "target": "docs/report_final/slides/hybrid_hpo_dpo_20261111/preview/slide_27.svg"
+        },
+        {
+          "document": "do_an/slides/BAO_CAO_CHI_SO_HYBRID.html",
+          "target": "docs/report_final/slides/hybrid_hpo_dpo_20261111/preview/slide_28.svg"
+        }
+      ]
+    }
+  ],
+  "logs": "artifacts/verification/recheck_20261212",
+  "historical_scripts": "Scripts saved inside outputs/ retain old imports. Use scripts.evaluate_pipeline for current checkpoint evaluation.",
+  "gpu_follow_up": {
+    "status": "passed",
+    "report": "artifacts/gpu_check_20261212.json",
+    "tests_passed": 60,
+    "tests_skipped": 0,
+    "note": "GPU works outside the sandbox; the initial check used sandbox-restricted device access."
+  }
+}
