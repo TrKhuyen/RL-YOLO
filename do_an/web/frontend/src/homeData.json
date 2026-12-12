@@ -1,0 +1,205 @@
+{
+ "tao_gi_sat.jpg": {
+  "w": 640,
+  "h": 431,
+  "boxes": [
+   {
+    "cls": 2,
+    "vi": "Lá táo bị bệnh gỉ sắt",
+    "conf": 0.885,
+    "x1": 371,
+    "y1": 206,
+    "x2": 546,
+    "y2": 312,
+    "status": "TP"
+   },
+   {
+    "cls": 2,
+    "vi": "Lá táo bị bệnh gỉ sắt",
+    "conf": 0.821,
+    "x1": 201,
+    "y1": 133,
+    "x2": 366,
+    "y2": 372,
+    "status": "FP_BACKGROUND"
+   },
+   {
+    "cls": 2,
+    "vi": "Lá táo bị bệnh gỉ sắt",
+    "conf": 0.592,
+    "x1": 299,
+    "y1": 274,
+    "x2": 375,
+    "y2": 373,
+    "status": "TP"
+   },
+   {
+    "cls": 2,
+    "vi": "Lá táo bị bệnh gỉ sắt",
+    "conf": 0.589,
+    "x1": 518,
+    "y1": 5,
+    "x2": 640,
+    "y2": 144,
+    "status": "TP"
+   },
+   {
+    "cls": 2,
+    "vi": "Lá táo bị bệnh gỉ sắt",
+    "conf": 0.48,
+    "x1": 393,
+    "y1": 126,
+    "x2": 539,
+    "y2": 222,
+    "status": "TP"
+   }
+  ],
+  "fn": [
+   {
+    "cls": 2,
+    "vi": "Lá táo bị bệnh gỉ sắt",
+    "conf": 1.0,
+    "x1": 111,
+    "y1": 288,
+    "x2": 214,
+    "y2": 431,
+    "status": "FN"
+   },
+   {
+    "cls": 2,
+    "vi": "Lá táo bị bệnh gỉ sắt",
+    "conf": 1.0,
+    "x1": 10,
+    "y1": 198,
+    "x2": 161,
+    "y2": 362,
+    "status": "FN"
+   },
+   {
+    "cls": 2,
+    "vi": "Lá táo bị bệnh gỉ sắt",
+    "conf": 1.0,
+    "x1": 93,
+    "y1": 150,
+    "x2": 234,
+    "y2": 236,
+    "status": "FN"
+   }
+  ],
+  "tp": 4,
+  "fp": 1,
+  "fn_n": 3,
+  "n_diseased": 5
+ },
+ "ca_chua_kham.jpg": {
+  "w": 640,
+  "h": 516,
+  "boxes": [
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.909,
+    "x1": 221,
+    "y1": 56,
+    "x2": 369,
+    "y2": 210,
+    "status": "TP"
+   },
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.863,
+    "x1": 224,
+    "y1": 218,
+    "x2": 381,
+    "y2": 402,
+    "status": "TP"
+   },
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.833,
+    "x1": 473,
+    "y1": 197,
+    "x2": 620,
+    "y2": 348,
+    "status": "TP"
+   },
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.795,
+    "x1": 31,
+    "y1": 147,
+    "x2": 272,
+    "y2": 299,
+    "status": "TP"
+   },
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.718,
+    "x1": 116,
+    "y1": 0,
+    "x2": 294,
+    "y2": 149,
+    "status": "FP_BACKGROUND"
+   },
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.706,
+    "x1": 543,
+    "y1": 0,
+    "x2": 640,
+    "y2": 146,
+    "status": "FP_BACKGROUND"
+   },
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.689,
+    "x1": 391,
+    "y1": 230,
+    "x2": 496,
+    "y2": 387,
+    "status": "TP"
+   },
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.621,
+    "x1": 584,
+    "y1": 179,
+    "x2": 640,
+    "y2": 283,
+    "status": "TP"
+   },
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.489,
+    "x1": 352,
+    "y1": 72,
+    "x2": 449,
+    "y2": 193,
+    "status": "TP"
+   },
+   {
+    "cls": 23,
+    "vi": "Lá cà chua bị virus khảm",
+    "conf": 0.256,
+    "x1": 514,
+    "y1": 67,
+    "x2": 586,
+    "y2": 206,
+    "status": "TP"
+   }
+  ],
+  "fn": [],
+  "tp": 8,
+  "fp": 2,
+  "fn_n": 0,
+  "n_diseased": 10
+ }
+}
