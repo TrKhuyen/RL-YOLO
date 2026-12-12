@@ -46,3 +46,7 @@ docs/*
 # Archived experiment artifacts and local handover verification runs
 artifacts/archive/
 artifacts/verification/
+
+# ảnh test cục bộ, không đưa lên GitHub
+/test/
+/do_an/hoc/
