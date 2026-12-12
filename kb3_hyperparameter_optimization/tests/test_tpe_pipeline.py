@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import optuna
+import yaml
 
 from kb3_hyperparameter_optimization.config import SearchSpaceConfig
 from kb3_hyperparameter_optimization.quality.detector import atomic_json, file_hash
@@ -185,8 +186,11 @@ class TPEPipelineTests(unittest.TestCase):
     def test_invalid_budget_and_old_ab_config_rejected(self):
         with self.assertRaisesRegex(ValueError, '--trials'):
             settings_from(parse_args(['--trials', '0']))
-        with self.assertRaisesRegex(ValueError, 'A-only TPE'):
-            settings_from(parse_args(['--config', 'kb3_hyperparameter_optimization/configs/kb3_quality.yaml']))
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory)/'old_ab_config.yaml'
+            config.write_text(yaml.safe_dump({'protocol': 'old_ab', 'method': 'ppo'}))
+            with self.assertRaisesRegex(ValueError, 'A-only TPE'):
+                settings_from(parse_args(['--config', str(config)]))
 
     def test_curve_decline_is_diagnostic_and_exact_five_epoch_window_detected(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -9,7 +9,7 @@ import random
 import numpy as np
 import torch
 
-from kb1_reward_guided_training.run_provenance import (
+from common.provenance import (
     dataset_manifest, runtime_manifest, sha256, verify_supervised,
 )
 from . import OBJECTIVE_VERSION
@@ -31,20 +31,24 @@ def seed_everything(seed):
 def source_checkpoint(model):
     if model not in SUPPORTED_MODELS:
         raise ValueError(f'Unsupported structured DPO model: {model}; supported: {SUPPORTED_MODELS}')
-    return REPO / 'kb1_reward_guided_training' / 'checkpoint_based' / model / 'weights' / 'best.pt'
+    return REPO / 'artifacts' / 'baseline' / model / 'weights' / 'best.pt'
 
 
 def code_fingerprints():
-    return {p.name: sha256(p) for p in sorted(ROOT.glob('*.py'))}
+    fingerprints = {p.name: sha256(p) for p in sorted(ROOT.glob('*.py'))}
+    fingerprints.update({f'common/{p.name}': sha256(p)
+                         for p in sorted((REPO/'common').glob('*.py'))})
+    return fingerprints
 
 
 def source_provenance(model):
     source = source_checkpoint(model)
     dataset = dataset_manifest()
-    supervised = verify_supervised(model, source, dataset)
+    supervised = verify_supervised(model, source, dataset) if source.is_file() else None
     runtime = runtime_manifest()
     runtime['versions']['scipy'] = importlib.metadata.version('scipy')
-    return {'model': model, 'source_checkpoint': str(source), 'source_sha256': sha256(source),
+    return {'model': model, 'source_checkpoint': str(source) if supervised else None,
+            'source_sha256': sha256(source) if supervised else None,
             'dataset': dataset, 'supervised': supervised, 'runtime': runtime,
             'code_sha256': code_fingerprints(), 'objective_version': OBJECTIVE_VERSION,
             'transform_version': TRANSFORM_VERSION}

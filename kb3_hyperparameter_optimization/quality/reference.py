@@ -1,14 +1,13 @@
-"""Read-only KB1 supervised reference and its actual Ultralytics recipe."""
+"""HPO training recipe and optional read-only baseline evaluation."""
 
 from dataclasses import replace
 from pathlib import Path
-import sys
 from types import SimpleNamespace
 
 import torch
 import yaml
 
-from ..run_all import ROOT, MODELS
+from ..preflight import ROOT, MODELS
 from ..adapters.ultralytics_worker import _canonical_metrics
 from .detector import atomic_json, file_hash, isolated_evaluation_rng
 
@@ -23,8 +22,7 @@ RECIPE_KEYS = (
 
 
 def read_recipe(model):
-    directory = ROOT / "kb1_reward_guided_training" / "checkpoint_based" / model
-    path = directory / "args.yaml"
+    path = ROOT / "kb3_hyperparameter_optimization" / "configs" / f"train_{model}.yaml"
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if raw["optimizer"] != "SGD":
         raise ValueError("Live momentum/weight-decay actions currently require the KB1 SGD recipe")
@@ -33,45 +31,15 @@ def read_recipe(model):
 
 
 def prepare_reference(args, settings, space):
-    """Verify KB1 weights/data/recipe before any expensive KB3 training."""
-    if args.smoke:
-        # Synthetic integration is deliberately not a KB1 quality comparison.
-        return space
+    """Set the original search anchor without requiring a supervised checkpoint."""
     raw, recipe, recipe_path = read_recipe(args.model)
-    sys.path.insert(0, str(ROOT / "kb1_reward_guided_training"))
-    from run_provenance import verify_supervised, DATA_ROOT, DATA_CONFIG
-    if Path(args.data_root).resolve() != DATA_ROOT.resolve() or file_hash(args.data_config) != file_hash(DATA_CONFIG):
-        raise ValueError("The KB1 reference requires its verified dataset and class configuration")
-    checkpoint = recipe_path.parent / "weights" / "best.pt"
-    metadata = verify_supervised(args.model, checkpoint)
-    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
-    saved = payload["train_args"]
-    saved_model = payload.get("ema") or payload.get("model")
-    if saved_model is None or saved_model.yaml.get("nc") != 28:
-        raise ValueError("KB1 reference must be a trained 28-class detector")
-    source_model = Path(str(raw["model"]).replace("\\", "/")).stem
-    if source_model != Path(MODELS[args.model]).stem:
-        raise ValueError(f"KB1 recipe architecture does not match {args.model}")
-    for key in (*RECIPE_KEYS, "lr0", "momentum", "weight_decay", "warmup_epochs", "lrf", "batch", "imgsz",
-                "pretrained", "epochs", "patience", "seed"):
-        if key in raw and saved.get(key) != raw[key]:
-            raise ValueError(f"KB1 args.yaml differs from the checkpoint's recorded {key}")
     parameters = dict(space.parameters)
-    for name in ("lr0", "momentum", "weight_decay"):
+    for name in ('lr0', 'momentum', 'weight_decay'):
         parameters[name] = replace(parameters[name], initial=float(raw[name]))
-    parameters["augmentation_strength"] = replace(parameters["augmentation_strength"], initial=0.5)
+    parameters['augmentation_strength'] = replace(parameters['augmentation_strength'], initial=.5)
     space = replace(space, parameters=parameters)
     space.validate()
-    settings["kb1_reference"] = dict(
-        checkpoint=str(checkpoint.resolve()), checkpoint_sha256=metadata["checkpoint_sha256"],
-        recipe_path=str(recipe_path.resolve()), recipe_sha256=file_hash(recipe_path),
-        dataset_sha256=metadata["dataset"]["sha256"],
-        initialization="pretrained" if raw["pretrained"] else "scratch",
-        seed=raw["seed"], declared_epochs=raw["epochs"], patience=raw["patience"],
-        checkpoint_selection="KB1 native best; re-evaluated with the shared canonical evaluator",
-        model=args.model,
-    )
-    settings["trainer_recipe"] = recipe
+    settings['trainer_recipe'] = recipe
     return space
 
 
@@ -79,9 +47,7 @@ def evaluate_reference(settings, data_root, output, *, split="val"):
     """Inference only, never fine-tune or copy the external baseline weights."""
     reference = settings.get("kb1_reference")
     if reference is None:
-        if settings.get("smoke"):
-            return None
-        raise ValueError("KB1 reference must be verified before evaluation")
+        return None
     checkpoint = Path(reference["checkpoint"])
     if file_hash(checkpoint) != reference["checkpoint_sha256"]:
         raise RuntimeError("KB1 reference checkpoint changed")

@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset, DataLoader
 
-from kb1_reward_guided_training.run_provenance import DATA_ROOT
+from common.provenance import DATA_ROOT
 
 TRANSFORM_VERSION = 'longest_max_size_center_pad114_rgb_unit_v1'
 

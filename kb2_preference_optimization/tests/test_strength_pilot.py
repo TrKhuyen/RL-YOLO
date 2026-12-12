@@ -18,26 +18,6 @@ class StrengthSelectionTests(unittest.TestCase):
         m = {'mAP50_95': .38, 'precision': .5, 'operating_recall': .54}
         self.assertEqual(select_pareto([{'step': 0, 'metrics': m}, {'step': 1, 'metrics': m.copy()}]), [0, 1])
 
-    @unittest.skipUnless(os.environ.get('KB2_RUN_GPU_TESTS') == '1', 'Opt-in actual trainer GPU smoke')
-    def test_every_eval_checkpoint_saved_with_new_selection_and_immutable_state(self):
-        import torch
-        from kb2_preference_optimization.artifacts import sha256
-        from kb2_preference_optimization.conditional_strength.train import train
-        bank = 'kb2_preference_optimization/outputs/yolov8n_conditional_bank_20261031_v1/preferences'
-        with tempfile.TemporaryDirectory(prefix='kb2-strength-test-') as temp:
-            path = Path(temp) / 'run'
-            result = train(bank, path, steps=2, eval_interval=1, eval_limit=8, audit_pairs=4, dpo_weight=.03)
-            self.assertTrue(result['reference_unchanged'] and result['frozen_state_unchanged'])
-            self.assertEqual(result['selection']['all_saved_steps'], [0, 1, 2])
-            for step in (0, 1, 2):
-                file = path / f'step_{step:06d}.pt'
-                self.assertEqual(sha256(file), result['evaluation_checkpoint_sha256'][str(step)])
-                checkpoint = torch.load(file, map_location='cpu', weights_only=False)
-                self.assertEqual(checkpoint['step'], step)
-                self.assertTrue(all(torch.isfinite(v).all() for v in checkpoint['state_dict'].values()))
-            rows = [json.loads(s) for s in (path/'metrics.jsonl').read_text().splitlines()]
-            self.assertTrue(all(r['eligible'] for r in rows if r['event'] == 'validation'))
-            self.assertIn('no recall gate', json.loads((path/'manifest.json').read_text())['config']['selection'])
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
-"""Resolve KB1's actual training recipe and its original pretrained source."""
+"""Resolve the HPO-owned training recipe and its original pretrained source."""
 
 from pathlib import Path
 
-from ..run_all import ROOT, MODELS
+from ..preflight import ROOT, MODELS
 from .detector import file_hash
 from .reference import read_recipe, prepare_reference
 
@@ -36,7 +36,7 @@ def resolve_pretrained_recipe(model):
     architecture = Path(MODELS[model]).stem
     if source.suffix.lower() != '.pt' or source.stem != architecture or not source.is_file():
         raise ValueError(f'Original pretrained checkpoint from KB1 YAML is missing or not {architecture}.pt: {source}')
-    reference = path.parent / 'weights' / 'best.pt'
+    reference = ROOT / 'artifacts/baseline' / model / 'weights/best.pt'
     source_sha = file_hash(source)
     if source == reference.resolve() or (reference.is_file() and source_sha == file_hash(reference)):
         raise ValueError('KB1 best.pt is comparison-only; it cannot initialize a trial')
@@ -75,13 +75,7 @@ def prepare_pretrained_reference(args, settings, space):
     raw, recipe, source = resolve_pretrained_recipe(args.model)
     if source != settings['pretrained_source']:
         raise ValueError('KB1 pretrained source/recipe changed during preflight')
-    if not args.smoke:
-        import torch
-        payload = torch.load(settings['kb1_reference']['checkpoint'], map_location='cpu', weights_only=False)
-        for name, value in recipe.items():
-            if payload['train_args'].get(name) != value:
-                raise ValueError(f'KB1 YAML differs from its supervised checkpoint: {name}')
-    else:
+    if args.smoke:
         recipe = {**recipe, 'nbs': settings['batch_size'], 'close_mosaic': 1}
     settings['trainer_recipe'] = recipe
     verify_pretrained_source(source)

@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Bangkok",
+  "scope": "YOLOv8n TPE-HPO -> DPO",
+  "tests": {
+    "passed": 58,
+    "skipped_gpu": 2,
+    "subtests_passed": 12,
+    "log": "artifacts/verification/tests.log"
+  },
+  "recipe_optimization_fields_preserved": [
+    "agnostic_nms",
+    "amp",
+    "batch",
+    "bgr",
+    "box",
+    "cache",
+    "classes",
+    "close_mosaic",
+    "cls",
+    "conf",
+    "copy_paste",
+    "copy_paste_mode",
+    "cos_lr",
+    "cutmix",
+    "degrees",
+    "deterministic",
+    "device",
+    "dfl",
+    "dropout",
+    "epochs",
+    "fliplr",
+    "flipud",
+    "fraction",
+    "freeze",
+    "half",
+    "hsv_h",
+    "hsv_s",
+    "hsv_v",
+    "imgsz",
+    "iou",
+    "kobj",
+    "lr0",
+    "lrf",
+    "mask_ratio",
+    "max_det",
+    "mixup",
+    "momentum",
+    "mosaic",
+    "multi_scale",
+    "nbs",
+    "optimizer",
+    "overlap_mask",
+    "patience",
+    "perspective",
+    "pose",
+    "pretrained",
+    "rect",
+    "resume",
+    "save_json",
+    "scale",
+    "seed",
+    "shear",
+    "single_cls",
+    "translate",
+    "val",
+    "warmup_bias_lr",
+    "warmup_epochs",
+    "warmup_momentum",
+    "weight_decay",
+    "workers"
+  ],
+  "dataset_sha256": "cbd68ffc1da935ac300fba953ea5f9c97c831f53887e1b9391d500f9e40c0c95",
+  "protected_existing_files_stat_unchanged": 43831,
+  "do_an_and_notebooks": "unchanged",
+  "runtime_imports": 49,
+  "kb1_runtime_imports": 0,
+  "tpe_smoke": {
+    "trials": 4,
+    "epochs": 12,
+    "staged_resume": "2 -> 4",
+    "passed": true
+  },
+  "dpo_smoke": {
+    "constant": {
+      "steps": 2,
+      "reference_unchanged": true,
+      "frozen_state_unchanged": true,
+      "best_step": 0
+    },
+    "scheduled": {
+      "steps": 2,
+      "reference_unchanged": true,
+      "frozen_state_unchanged": true,
+      "best_step": 0
+    }
+  },
+  "parity": {
+    "dataset_sha256": "cbd68ffc1da935ac300fba953ea5f9c97c831f53887e1b9391d500f9e40c0c95",
+    "preprocessing": "bitwise_equal",
+    "predictions": {
+      "S0": "bitwise_equal",
+      "TPE": "bitwise_equal",
+      "DPO": "bitwise_equal"
+    },
+    "validation_images": 2,
+    "training_loops": "AST identical to pre-cleanup"
+  },
+  "preference_migration": {
+    "bank": "kb2_preference_optimization/outputs/handover_preferences_v1",
+    "pairs": 773,
+    "replay": {
+      "pairs": 773,
+      "max_logit_error": 1.8298625946044922e-05
+    },
+    "original_manifest_sha256": "fd27beb8c3e51be0bb5730976b9d1a7a5d5abca12991d37fc4bbb72c0262b377"
+  },
+  "packaging": "wheel built; no retired branches, datasets, outputs or weights",
+  "limitations": [
+    "No CUDA device available; GPU integration tests skipped",
+    "No long research training performed",
+    "Historical TPE resume fingerprints intentionally unchanged"
+  ]
+}

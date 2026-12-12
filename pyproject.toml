@@ -1,16 +1,16 @@
 [project]
 name = "yolo-rl-pest"
 version = "0.1.0"
-description = "Reward-guided, preference, and RL hyperparameter optimization scenarios for YOLO pest detection"
-requires-python = ">=3.9"
+description = "YOLOv8n TPE-HPO followed by DPO preference fine-tuning"
+requires-python = ">=3.10"
 dependencies = [
     "torch>=2.0.1",
     "torchvision>=0.15.2",
     "torchmetrics>=1.0.0",
     "scipy>=1.10.0",
-    "ultralytics>=8.4.163",
+    "ultralytics==8.4.163",
     "tensorboard>=2.13.0",
-    "albumentations>=1.3.0",
+    "albumentations==2.0.8",
     "opencv-python>=4.7.0",
     "numpy>=1.24.0",
     "Pillow>=9.5.0",
@@ -31,9 +31,17 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = [
-    "kb1_reward_guided_training/adapters",
-    "kb1_reward_guided_training/models",
+    "common",
+    "scripts",
+    "kb2_preference_optimization",
     "kb3_hyperparameter_optimization",
+]
+
+[tool.pytest.ini_options]
+# Keep archived experiment scripts outside discovery of the maintained test suites.
+testpaths = [
+    "kb2_preference_optimization/tests",
+    "kb3_hyperparameter_optimization/tests",
 ]
 
 [tool.uv]
